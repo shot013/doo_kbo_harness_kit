@@ -24,7 +24,7 @@ Claude Code는 다음 네 가지 층으로 저장소별 작업 방식을 학습�
 
 ## 파일별 역할
 
-- `KIT_RULES.md` — **키트 공통 규칙.** 프로젝트와 무관하게 모든 저장소에 똑같이 적용되는 규칙(규칙 배치 기준, `MEMORY.md`/`ERRORS.md` 읽는 법, 규칙 수정 시점, 판단이 필요한 공통 git 규칙). 템플릿이 아니라 그대로 쓰는 파일이며, 각 프로젝트 `CLAUDE.md`의 맨 위에서 `@doo_kbo_harness_kit/KIT_RULES.md`로 import해 **프로젝트 규칙보다 먼저** 적용한다. 프로젝트 파일에는 이 내용을 다시 적지 않는다.
+- `KIT_RULES.md` — **키트 공통 규칙.** 프로젝트와 무관하게 모든 저장소에 똑같이 적용되는 규칙(규칙 배치 기준, `MEMORY.md`/`ERRORS.md` 읽는 법, 규칙 수정 시점, 판단이 필요한 공통 git 규칙). 템플릿이 아니라 그대로 쓰는 파일이며, 각 프로젝트에 `.claude/rules/kit-rules.md`로 복사본을 커밋해 **프로젝트 규칙보다 먼저** 적용한다. 원본은 이 저장소에만 두고, 복사본은 동기화 워크플로가 PR로 갱신한다(아래 "공통 규칙 동기화"). 프로젝트의 다른 파일에는 이 내용을 다시 적지 않는다.
 - `CLAUDE.md.template` — 매 세션 자동 로드되는 최상위 가이드 (키트 규칙 import, 키트와 다른 점, 명령어, 아키텍처 요약).
 - `CONTRIBUTING.md.template` — 브랜치/커밋/PR 규칙 (사람 + Claude 공용).
 - `MEMORY.md`, `ERRORS.md` — 코드/git 히스토리로 알 수 없는 맥락과 재발 에러를 쌓는 빈 템플릿. 내용 자체는 프로젝트 중립적이라 치환 없이 그대로 복사. **계속 자라는 문서이므로 `CLAUDE.md`에서 `@`로 import하지 않는다** — 필요할 때 grep해서 해당 부분만 읽는다.
@@ -32,7 +32,6 @@ Claude Code는 다음 네 가지 층으로 저장소별 작업 방식을 학습�
 - `.claude/settings.local.json.example` — 개인용 권한 오버라이드 예시 (`.gitignore` 대상).
 - `.claude/hooks/format-on-save.sh.template` — 저장 시 자동 포맷.
 - `.claude/hooks/block-generated-edit.sh.template` — 생성 파일 수정 차단.
-- `.claude/hooks/check-kit.sh.template` — SessionStart 훅. 프로젝트 루트에 키트(`KIT_RULES.md`)가 없으면 경고를 출력해 Claude가 사용자에게 알리게 한다. `@` import는 파일이 없으면 조용히 건너뛰므로 이 훅이 "키트 규칙이 먼저 적용된다"를 보장한다. 정상일 때는 출력이 없어 비용 0.
 - `.claude/hooks/guard-git.sh.template` — `main`/`master` 직접 push, 브랜치명 규약 위반, Conventional Commits가 아닌 커밋 메시지를 차단. git 규약 중 기계적으로 판정 가능한 부분을 프롬프트가 아니라 훅으로 강제해 상시 토큰 비용을 0으로 만든다. 파싱 실패 시 통과(fail-open).
 - `.claude/rules/*.md` — 매 턴 과금되는 자리. 아키텍처/코드스타일/판단이 필요한 git 규칙만 남긴다. `CLAUDE.md`가 `@`로 명시적으로 import하므로, 규칙 파일을 추가하면 `CLAUDE.md`에도 한 줄 추가해야 한다.
 - `.claude/skills/verify/SKILL.md.template` — CI와 동일한 순서로 로컬 검증.
@@ -41,14 +40,15 @@ Claude Code는 다음 네 가지 층으로 저장소별 작업 방식을 학습�
 - `.claude/agents/code-reviewer.md.template` — 프로젝트 고유 컨벤션 리뷰 서브에이전트.
 - `.github/workflows/ci.yaml.template` — format → lint → test 3단계 CI.
 - `.github/PULL_REQUEST_TEMPLATE.md` — 언어 중립적이라 그대로 사용 가능.
+- `.github/workflows/sync-kit-rules.yaml` — 템플릿이 아니라 **이 저장소에서 실제로 도는 워크플로.** `KIT_RULES.md`가 `main`에서 바뀌면 키트를 쓰는 저장소마다 복사본을 갱신하는 PR을 연다. 프로젝트로 복사하지 않는다.
 - `docs/CLAUDE_CODE.md.template` — 위 네 층이 어떻게 맞물려 자동으로 돌아가는지 팀원에게 설명하는 문서.
 - `docs/RULE_APPLICATION_ORDER.md.template` — 위 네 층이 세션 시작 → 코딩 → 커밋 전 → PR → CI 중 어느 시점에, 어떤 순서로 발동되는지 정리한 문서. 프론트/서버/DB/인프라가 레이어로 분리된 프로젝트라면 확장하는 방법도 포함.
 - `docs/TEMPLATE_EXAMPLES.md.template` — 각 템플릿 파일을 어떻게 채우는지 보여주는 예시 모음. 예시를 규칙 파일 안에 주석으로 두면 사람에게만 안 보일 뿐 모델에게는 그대로 전달되어 매 턴 과금되므로, 컨텍스트에 로드되지 않는 이 문서로 모아두었다.
 
 ## 적용 방법
 
-0. 이 저장소를 새 프로젝트 루트에 `doo_kbo_harness_kit/`로 clone하고 프로젝트의 `.gitignore`에 `doo_kbo_harness_kit/`를 추가한다. `KIT_RULES.md`는 복사하지 않고 이 위치에서 import한다 — 키트를 갱신하면(`git pull`) 모든 프로젝트에 같은 공통 규칙이 적용된다.
-1. 이 저장소의 템플릿 파일을 새 프로젝트 루트에 복사한다 (`.template`/`.example` 접미사 포함 파일 전체).
+0. `KIT_RULES.md`를 새 프로젝트의 `.claude/rules/kit-rules.md`로 복사해 커밋하고, 이 저장소 `.github/workflows/sync-kit-rules.yaml`의 `matrix.repo`와 동기화 토큰의 저장소 범위에 새 프로젝트를 추가한다(아래 "공통 규칙 동기화"). 키트를 프로젝트 안에 clone해 두지 않는다 — clone은 저장소에 커밋되지 않아 새로 받은 환경(클라우드 작업 환경 포함)마다 공통 규칙이 경고 없이 빠졌다.
+1. 이 저장소의 템플릿 파일을 새 프로젝트 루트에 복사한다 (`.template`/`.example` 접미사 포함 파일 전체). `KIT_RULES.md`와 `sync-kit-rules.yaml`은 템플릿이 아니므로 0번 외에는 복사하지 않는다.
 2. 아래 플레이스홀더 표를 참고해 프로젝트에 맞는 값으로 전역 치환한다.
 3. `.template` 접미사를 제거하고, `.claude/settings.local.json.example`은
    `.claude/settings.local.json`으로 복사한 뒤 개인 환경에 맞게 수정한다 (이 파일은
@@ -62,6 +62,16 @@ Claude Code는 다음 네 가지 층으로 저장소별 작업 방식을 학습�
 7. 세션을 열고 `/context`로 `CLAUDE.md`와 규칙이 실제로 로드됐는지, 상시 비용이 얼마인지
    확인한다. 예상보다 크다면 `docs/CLAUDE_CODE.md`의 "어디에 둘 것인가" 순서대로
    훅 → 스킬 → 서브에이전트로 내려보낼 수 있는 항목이 남아 있는지 점검한다.
+
+## 공통 규칙 동기화
+
+프로젝트가 키트에서 계속 공유하는 파일은 `KIT_RULES.md` 하나다. 나머지 템플릿은 프로젝트마다 다시 쓰는 파일이라 처음 한 번만 복사하고 동기화하지 않는다.
+
+`main`에서 `KIT_RULES.md`가 바뀌면 `sync-kit-rules` 워크플로가 대상 저장소마다 `develop`에서 `chore/sync-kit-rules` 브랜치를 만들어 `.claude/rules/kit-rules.md`를 원본으로 덮어쓰고 `develop`으로 PR을 연다. 내용이 이미 같으면 아무것도 하지 않고, 동기화 PR이 열려 있으면 그 브랜치를 최신 내용으로 다시 만든다. Actions 탭에서 수동 실행(`workflow_dispatch`)도 된다. 각 저장소의 `main`에는 그 저장소의 릴리스 절차로 반영된다.
+
+- **시크릿 `KIT_SYNC_TOKEN`** — 이 저장소의 Actions 시크릿. 대상 저장소들에 대해 Contents와 Pull requests의 읽기·쓰기 권한을 가진 fine-grained personal access token이다. 없거나 만료되면 워크플로가 실패하므로 새로 발급해 다시 등록한다.
+- **대상 저장소 추가** — 워크플로의 `matrix.repo`에 추가하고, 토큰의 저장소 접근 범위에도 추가한다.
+- **복사본은 프로젝트에서 고치지 않는다.** 다음 동기화가 덮어쓴다. 프로젝트에서만 다르게 할 것은 그 프로젝트 `CLAUDE.md`의 "키트와 다른 점"에 적는다.
 
 ## 플레이스홀더 목록
 

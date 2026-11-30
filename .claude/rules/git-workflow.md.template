@@ -1,6 +1,6 @@
 # Git 워크플로 규칙 (항상 적용)
 
-PR base, PR 단위, 커밋 전 검증은 `KIT_RULES.md`의 "git"에 있으므로 여기 적지 않는다. 형식 검사는 `.claude/hooks/guard-git.sh`가 강제한다.
+PR base, PR 단위, 커밋 전 검증은 키트 공통 규칙(`kit-rules.md`)의 "git"에 있으므로 여기 적지 않는다. 형식 검사는 `.claude/hooks/guard-git.sh`가 강제한다.
 이 프로젝트에만 해당하는, 판단이 필요한 git 규칙만 남긴다 (없으면 이 파일을 지우고 `CLAUDE.md`의 import도 지운다):
 
 - (예: PR 링크 생성 방식, 무관한 미커밋 변경 처리 방식)

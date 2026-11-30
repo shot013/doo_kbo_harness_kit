@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-@doo_kbo_harness_kit/KIT_RULES.md
+@.claude/rules/kit-rules.md
 
 위 키트 공통 규칙이 이 저장소의 첫 단계 규칙입니다. 이 파일과 아래에서 import하는 규칙은 그것을 {{PROJECT_NAME}}에 맞게 구체화한 것이며, 매 세션·매 턴 컨텍스트에 들어가는 고정비라 항상 필요한 내용만 둡니다.
 
