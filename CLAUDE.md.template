@@ -20,7 +20,7 @@ _(없으면 이 섹션을 지운다. 키트 공통 규칙과 다르게 하는 �
 {{TEST_NAME_CMD}} # 이름으로 단일 테스트 실행
 ```
 
-CI(`.github/workflows/ci.yaml`)는 `main`/`develop`으로의 모든 PR/push에서 포맷 체크 → `{{LINT_CMD}}` → `{{TEST_CMD}}` 순으로 실행합니다. 병합 전 세 가지 모두 로컬에서 통과해야 합니다 (`/verify`).
+CI(`.github/workflows/ci.yaml`)는 `main`으로의 PR/push에서만 포맷 체크 → `{{LINT_CMD}}` → `{{TEST_CMD}}` 순으로 실행합니다. `develop`으로의 PR은 CI 없이 머지하므로 병합 전 세 가지 모두 로컬에서 통과해야 합니다 (`/verify`).
 
 ## 아키텍처
 
