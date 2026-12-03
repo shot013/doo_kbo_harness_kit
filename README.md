@@ -1,5 +1,22 @@
 # doo_kbo_harness_kit
 
+> 직관 프로젝트의 세 저장소(앱 · API 서버 · 관리자 웹)가 함께 쓰는 Claude Code 규칙 · 훅 · 스킬 · 리뷰 서브에이전트 키트입니다. 공통 규칙의 원본(`KIT_RULES.md`)을 이 저장소에 두고, 바뀌면 GitHub Actions가 각 저장소에 동기화 PR을 엽니다.
+
+```mermaid
+flowchart LR
+  KIT["KIT_RULES.md<br/>이 저장소 main"] -- "sync-kit-rules 워크플로" --> PR["각 저장소 develop으로<br/>동기화 PR"]
+  PR --> APP["doo_kbo_app<br/>.claude/rules/kit-rules.md"]
+  PR --> SRV["doo_kbo_scraping_server<br/>.claude/rules/kit-rules.md"]
+  PR --> WEB["doo_kbo_admin<br/>.claude/rules/kit-rules.md"]
+  TPL["*.template<br/>규칙 · 훅 · 스킬 · 리뷰어 뼈대"] -. "처음 한 번 복사 후 저장소에 맞게 수정" .-> APP & SRV & WEB
+```
+
+| 저장소 | 스택 | 리뷰 서브에이전트 | 스킬 |
+|---|---|---|---|
+| [doo_kbo_app](https://github.com/shot013/doo_kbo_app) | Flutter | `flutter-reviewer` | `/add-feature`, `/verify`, `/emulator-qa`, `/bug-report` |
+| [doo_kbo_scraping_server](https://github.com/shot013/doo_kbo_scraping_server) | NestJS | `nest-reviewer` | `/add-feature`, `/api-docs-sync`, `/verify` |
+| [doo_kbo_admin](https://github.com/shot013/doo_kbo_admin) | React | `react-reviewer` | `/verify` |
+
 `doo_kbo_scraping_server`에서 실제로 사용하며 검증된 Claude Code 하네스 엔지니어링 패턴(규칙,
 스킬, 훅, 서브에이전트, CI 연동)을 다른 프로젝트에도 재사용할 수 있도록 일반화한
 템플릿 모음입니다. 특정 언어/프레임워크(Node.js/Nest.js 등)에 종속된 내용은 모두
@@ -75,7 +92,7 @@ Claude Code는 다음 네 가지 층으로 저장소별 작업 방식을 학습�
 
 ## 플레이스홀더 목록
 
-| 플레이스홀더 | 의미 | doo_kbo_app 예시 |
+| 플레이스홀더 | 의미 | doo_kbo_scraping_server 예시 |
 |---|---|---|
 | `{{PROJECT_NAME}}` | 프로젝트/저장소 이름 | `doo_kbo_scraping_server` |
 | `{{LANGUAGE_STACK}}` | 언어/프레임워크 한 줄 요약 | `Node.js/Nest.js (TypeScript)` |
