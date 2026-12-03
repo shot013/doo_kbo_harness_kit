@@ -1,6 +1,6 @@
 # doo_kbo_harness_kit
 
-> 직관 프로젝트의 세 저장소(앱 · API 서버 · 관리자 웹)가 함께 쓰는 Claude Code 규칙 · 훅 · 스킬 · 리뷰 서브에이전트 키트입니다. 공통 규칙의 원본(`KIT_RULES.md`)을 이 저장소에 두고, 바뀌면 GitHub Actions가 각 저장소에 동기화 PR을 엽니다.
+> 직관 프로젝트의 앱, API 서버, 관리자 웹 저장소가 함께 쓰는 Claude Code 규칙, 훅, 스킬, 리뷰 서브에이전트 키트입니다. 공통 규칙의 원본인 `KIT_RULES.md`를 이 저장소에서 관리하고, 이 파일이 바뀌면 GitHub Actions가 각 저장소에 동기화 PR을 엽니다.
 
 ```mermaid
 flowchart LR
@@ -8,7 +8,7 @@ flowchart LR
   PR --> APP["doo_kbo_app<br/>.claude/rules/kit-rules.md"]
   PR --> SRV["doo_kbo_scraping_server<br/>.claude/rules/kit-rules.md"]
   PR --> WEB["doo_kbo_admin<br/>.claude/rules/kit-rules.md"]
-  TPL["*.template<br/>규칙 · 훅 · 스킬 · 리뷰어 뼈대"] -. "처음 한 번 복사 후 저장소에 맞게 수정" .-> APP & SRV & WEB
+  TPL["*.template<br/>규칙, 훅, 스킬, 리뷰어 뼈대"] -. "처음 한 번 복사 후 저장소에 맞게 수정" .-> APP & SRV & WEB
 ```
 
 | 저장소 | 스택 | 리뷰 서브에이전트 | 스킬 |
